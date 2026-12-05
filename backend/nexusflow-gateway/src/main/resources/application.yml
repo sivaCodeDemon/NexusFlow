@@ -1,0 +1,30 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: nexusflow-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    gateway:
+      routes:
+            - id: platform
+              uri: ${PLATFORM_URI:http://localhost:8080}
+              predicates:
+                - Path=/api/v1/**,/actuator/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 20
+                    redis-rate-limiter.burstCapacity: 40
+                    # Per-tenant key; anonymous traffic falls back to IP.
+                    key-resolver: "#{@tenantKeyResolver}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,11 @@
+# Multi-stage: build outside (CI uses mvn), this image expects the fat jar
+# copied in. CI builds via maven then uses this Dockerfile with the jar path.
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S nexus && adduser -S nexus -G nexus
+WORKDIR /app
+ARG JAR=nexusflow-platform-0.1.0-SNAPSHOT.jar
+COPY target/${JAR} app.jar
+USER nexus
+EXPOSE 8080
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
